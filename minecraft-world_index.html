@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Blockbound — A world of your own</title>
+  <style>
+    :root {
+      --ink: #edf2e8;
+      --muted: #a7b3a5;
+      --green: #a6d86f;
+      --green-dark: #54834a;
+      --night: #111a16;
+      --panel: #1b2821;
+      --line: rgba(233, 244, 224, .13);
+      --mono: "DM Mono", monospace;
+      --sans: "Space Grotesk", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--night);
+      font: 16px/1.6 var(--sans);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .eyebrow {
+      color: var(--green);
+      font: 11px/1.4 var(--mono);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .topbar {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      width: 100%;
+      border-bottom: 1px solid rgba(255,255,255,.13);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: -.04em; }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      color: #17251e;
+      background: var(--green);
+      box-shadow: inset -5px -5px 0 #75a94d;
+      font: 16px var(--mono);
+    }
+    .nav-links { display: flex; gap: 32px; color: #d3ddce; font-size: 13px; }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 43px;
+      padding: 0 18px;
+      border: 1px solid rgba(166,216,111,.55);
+      color: var(--green);
+      background: rgba(22,35,27,.56);
+      font: 11px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .18s, background .18s, color .18s;
+    }
+    .button:hover, .nav-cta:hover { transform: translateY(-2px); background: var(--green); color: #152019; }
+    .button.primary { border-color: var(--green); background: var(--green); color: #17251e; }
+    .button.primary:hover { background: #c0eb8c; }
+
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 690px;
+      align-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(12,21,17,.88) 0%, rgba(12,21,17,.52) 48%, rgba(12,21,17,.08) 100%),
+        linear-gradient(0deg, #111a16 0%, transparent 38%),
+        radial-gradient(circle at 76% 30%, #ead99c 0 43px, transparent 44px),
+        linear-gradient(180deg, #718e79 0%, #c1a978 49%, #6c8055 49%, #263b2d 76%, #17271e 100%);
+    }
+    .hero::before {
+      position: absolute;
+      right: 0;
+      bottom: 8%;
+      width: 55%;
+      height: 45%;
+      background: #35503a;
+      clip-path: polygon(0 100%, 0 62%, 12% 62%, 12% 43%, 27% 43%, 27% 20%, 42% 20%, 42% 50%, 58% 50%, 58% 31%, 75% 31%, 75% 57%, 91% 57%, 91% 42%, 100% 42%, 100% 100%);
+      content: "";
+      opacity: .8;
+      pointer-events: none;
+    }
+    .hero::after {
+      position: absolute;
+      right: 7%;
+      bottom: 76px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(255,255,255,.14);
+      content: "";
+      background: linear-gradient(135deg, rgba(255,255,255,.11), transparent 60%);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; width: min(620px, 100%); padding-top: 85px; }
+    .hero h1 {
+      max-width: 700px;
+      margin: 19px 0 20px;
+      font-size: clamp(54px, 8vw, 94px);
+      line-height: .96;
+      letter-spacing: -.075em;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero-copy { max-width: 480px; color: #d0d9ce; font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 39px; color: #c7d2c4; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px var(--green); }
+    .corner-label { position: absolute; right: 42px; bottom: 39px; z-index: 1; color: #d4dfd1; font: 10px var(--mono); letter-spacing: .12em; }
+
+    .intro-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #151f19; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .fact { min-height: 104px; padding: 22px 24px; border-right: 1px solid var(--line); }
+    .fact:first-child { padding-left: 0; }
+    .fact:last-child { border: 0; }
+    .fact small { display: block; color: var(--muted); font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .fact strong { display: block; margin-top: 8px; font-size: 15px; font-weight: 500; }
+
+    section { padding: 104px 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 43px; }
+    .section-heading h2 { max-width: 630px; margin: 10px 0 0; font-size: clamp(34px, 5vw, 55px); line-height: 1.08; letter-spacing: -.06em; }
+    .section-heading p { max-width: 340px; margin: 0; color: var(--muted); font-size: 14px; }
+    .world-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+    .world-card { position: relative; min-height: 420px; overflow: hidden; background: #27392c; }
+    .world-card.small { min-height: 420px; }
+    .world-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .world-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,18,13,.92), transparent 60%); }
+    .world-caption { position: absolute; right: 27px; bottom: 25px; left: 27px; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+    .world-caption h3 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+    .world-caption p { margin: 5px 0 0; color: #c1ccbd; font-size: 12px; }
+    .square-arrow { display: grid; flex: 0 0 39px; width: 39px; height: 39px; place-items: center; border: 1px solid rgba(255,255,255,.3); font-size: 18px; }
+
+    .creators { background: #18231c; }
+    .creator-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 18px; }
+    .creator-feature, .creator-list { border: 1px solid var(--line); background: #1d2b22; }
+    .creator-feature { position: relative; display: flex; flex-direction: column; justify-content: end; min-height: 435px; overflow: hidden; padding: 34px; background:
+      linear-gradient(0deg, rgba(11,17,14,.96), rgba(11,17,14,.02) 85%),
+      radial-gradient(ellipse at 55% 40%, #ac5473 0, #703e55 21%, #293b35 22%, #1c2a23 58%); }
+    .pixel-crown { position: absolute; top: 84px; left: 50%; width: 145px; height: 135px; transform: translateX(-50%); image-rendering: pixelated; }
+    .creator-feature .eyebrow { position: relative; }
+    .creator-feature h3 { position: relative; margin: 10px 0 5px; font-size: 36px; letter-spacing: -.06em; }
+    .creator-feature p { position: relative; max-width: 420px; margin: 0; color: #bdc9bd; font-size: 14px; }
+    .tribute { position: relative; display: inline-block; margin-top: 18px; color: var(--green); font: 10px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .creator-list { padding: 26px 30px; }
+    .creator-list h3 { margin: 3px 0 12px; font-size: 21px; letter-spacing: -.04em; }
+    .creator-row { display: flex; align-items: center; gap: 15px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; background: #394b3c; box-shadow: inset -6px -6px 0 rgba(0,0,0,.2); font: 12px var(--mono); }
+    .avatar.aqua { background: #326b66; }
+    .avatar.gold { background: #8d7141; }
+    .avatar.purple { background: #625078; }
+    .creator-row strong { display: block; font-size: 14px; }
+    .creator-row span { display: block; color: var(--muted); font-size: 11px; }
+    .creator-row .row-arrow { margin-left: auto; color: var(--green); font-size: 18px; }
+
+    .reasons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .reason {
+      min-height: 205px;
+      padding: 25px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, transform .2s, background .2s;
+    }
+    .reason:hover, .reason[aria-expanded="true"] { transform: translateY(-3px); border-color: rgba(166,216,111,.55); background: #202f25; }
+    .reason-icon { display: block; margin-bottom: 21px; color: var(--green); font: 21px var(--mono); }
+    .reason h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.03em; }
+    .reason p { margin: 0; color: var(--muted); font-size: 13px; }
+    .reason .more { display: none; margin-top: 12px; color: #dce5d8; }
+    .reason[aria-expanded="true"] .more { display: block; }
+    .hint { margin-top: 17px; color: #829182; font: 10px var(--mono); letter-spacing: .06em; }
+
+    .play-section { padding-top: 0; }
+    .play-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px; padding: 37px 43px; border: 1px solid var(--line); background: linear-gradient(115deg, #243628, #17231b 68%); }
+    .play-panel h2 { margin: 7px 0 7px; font-size: 28px; letter-spacing: -.05em; }
+    .play-panel p { margin: 0; color: var(--muted); font-size: 13px; }
+    .mine-box { display: flex; align-items: center; gap: 14px; }
+    .ore {
+      display: grid;
+      width: 70px;
+      height: 70px;
+      place-items: center;
+      border: 0;
+      color: white;
+      background: repeating-linear-gradient(45deg, transparent 0 9px, rgba(255,255,255,.06) 9px 13px), #516d4d;
+      box-shadow: inset -8px -8px 0 rgba(0,0,0,.2), inset 5px 5px 0 rgba(255,255,255,.1);
+      font-size: 25px;
+      cursor: pointer;
+      transition: transform .1s, filter .1s;
+    }
+    .ore:active { transform: scale(.91); filter: brightness(1.3); }
+    .counter { min-width: 87px; }
+    .counter strong { display: block; color: var(--green); font: 24px var(--mono); }
+    .counter span { color: var(--muted); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .music { padding: 75px 0; border-block: 1px solid var(--line); background: #131d17; }
+    .music-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .music-copy { display: flex; align-items: center; gap: 21px; }
+    .album-art { position: relative; flex: 0 0 72px; height: 72px; overflow: hidden; background: linear-gradient(135deg, #a9bf8d, #48624a 56%, #16231b); }
+    .album-art::before, .album-art::after { position: absolute; content: ""; background: #233a2a; }
+    .album-art::before { bottom: 0; left: 0; width: 52%; height: 47%; clip-path: polygon(0 100%, 0 38%, 34% 0, 68% 45%, 100% 20%, 100% 100%); }
+    .album-art::after { top: 15px; right: 13px; width: 12px; height: 12px; border-radius: 50%; background: #e4d994; box-shadow: 0 0 15px #f4e3a8; }
+    .music-copy h2 { margin: 4px 0 3px; font-size: 21px; letter-spacing: -.04em; }
+    .music-copy p { margin: 0; color: var(--muted); font-size: 12px; }
+    footer { padding: 35px 0; color: #879487; font: 10px var(--mono); letter-spacing: .06em; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+    .footer-inner a { color: #c2cec0; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; max-width: calc(100% - 48px); padding: 13px 17px; border: 1px solid rgba(166,216,111,.55); color: var(--ink); background: #1b2b21; font: 12px var(--mono); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 34px, 600px); }
+      .nav { min-height: 66px; }
+      .nav-links { display: none; }
+      .nav-cta { min-height: 37px; padding-inline: 12px; }
+      .hero { min-height: 660px; background-position: 56% center; }
+      .hero::after { right: -40px; width: 130px; height: 130px; }
+      .hero-content { padding-top: 72px; }
+      .hero-copy { font-size: 15px; }
+      .corner-label { right: 18px; bottom: 25px; }
+      .facts { grid-template-columns: repeat(2, 1fr); }
+      .fact { min-height: 89px; padding: 18px 12px; border-bottom: 1px solid var(--line); }
+      .fact:nth-child(2) { border-right: 0; }
+      .fact:nth-child(3), .fact:nth-child(4) { border-bottom: 0; }
+      .fact:first-child { padding-left: 12px; }
+      section { padding: 76px 0; }
+      .section-heading { display: block; margin-bottom: 28px; }
+      .section-heading p { margin-top: 14px; }
+      .world-grid, .creator-grid { grid-template-columns: 1fr; }
+      .world-card, .world-card.small { min-height: 340px; }
+      .creator-feature { min-height: 390px; }
+      .creator-list { padding: 23px; }
+      .reasons-grid { grid-template-columns: 1fr; }
+      .reason { min-height: 0; }
+      .play-section { padding-top: 0; }
+      .play-panel { grid-template-columns: 1fr; gap: 24px; padding: 26px 22px; }
+      .mine-box { justify-content: space-between; }
+      .music { padding: 54px 0; }
+      .music-inner { align-items: flex-start; flex-direction: column; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Blockbound home"><span class="brand-mark">B</span> BLOCKBOUND</a>
+      <div class="nav-links">
+        <a href="#worlds">The world</a>
+        <a href="#creators">Creators</a>
+        <a href="#why">Why Minecraft</a>
+      </div>
+      <a class="nav-cta" href="#minecraft-facts">Explore the game ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content wrap">
+        <div class="eyebrow">A little cube. An infinite canvas.</div>
+        <h1 id="hero-title">Make your<br><span>own world.</span></h1>
+        <p class="hero-copy">A place to build the impossible, get lost with friends, and find a new adventure every time you press play.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#worlds">Explore the worlds <span aria-hidden="true">&nbsp;↘</span></a>
+          <button class="button" id="start-mining" type="button">Mine a block <span aria-hidden="true">&nbsp;✦</span></button>
+        </div>
+        <div class="hero-note"><span class="dot"></span> No map. No limits. Just you.</div>
+      </div>
+      <div class="corner-label">OVERWORLD // 63° 12′ N</div>
+    </section>
+
+    <div class="intro-strip" id="minecraft-facts">
+      <div class="facts wrap">
+        <div class="fact"><small>First released</small><strong>17 May 2009</strong></div>
+        <div class="fact"><small>Created by</small><strong>Markus “Notch” Persson</strong></div>
+        <div class="fact"><small>Developer</small><strong>Mojang Studios</strong></div>
+        <div class="fact"><small>Game type</small><strong>Sandbox · Survival · Creative</strong></div>
+      </div>
+    </div>
+
+    <section id="worlds">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / Pick a direction</div><h2>Every world starts<br>with a first step.</h2></div>
+          <p>From quiet forests to endless deserts, each new seed is a fresh invitation to explore.</p>
+        </div>
+        <div class="world-grid">
+          <article class="world-card">
+            <svg viewBox="0 0 800 440" role="img" aria-label="Illustrated blocky forest with a river at sunset" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7c9a8a"/><stop offset="1" stop-color="#d5aa78"/></linearGradient></defs>
+              <rect width="800" height="440" fill="url(#sky)"/><circle cx="602" cy="106" r="44" fill="#eed79d"/>
+              <path d="M0 238 119 130l95 89 109-132 126 148 105-108 246 152v161H0z" fill="#596f5b"/>
+              <path d="M0 300 145 198l116 96 128-121 139 141 113-112 159 99v139H0z" fill="#394f3f"/>
+              <path d="M0 345h178v95H0zm270-65h139v160H270zm403 33h127v127H673z" fill="#263e30"/>
+              <path d="M0 350h173v30H0zm270-70h139v28H270zm403 33h127v26H673z" fill="#537a4d"/>
+              <path d="m160 440 102-94 79 15 69-49 90 23 68-47 99 152z" fill="#497e84" opacity=".8"/>
+              <path d="M71 234v116m19-119v119m97-87v88m44-115v99m211-141v155m14-158v158m123-103v105m28-116v117" stroke="#1e3227" stroke-width="18"/>
+              <path d="M55 214h70v49H55zm44-35h55v50H99zm67 81h68v46h-68zm228-74h64v55h-64zm40-42h73v62h-73zm127 97h78v55h-78z" fill="#52774b"/>
+              <path d="M55 214h70v12H55zm44-35h55v12H99zm67 81h68v12h-68zm228-74h64v12h-64zm40-42h73v12h-73zm127 97h78v12h-78z" fill="#70935b"/>
+            </svg>
+            <div class="world-overlay"></div>
+            <div class="world-caption"><div><h3>The quiet start</h3><p>Gather wood. Find your footing. See where the trail goes.</p></div><span class="square-arrow">↗</span></div>
+          </article>
+          <article class="world-card small">
+            <svg viewBox="0 0 600 440" role="img" aria-label="Illustrated blocky mountain range beneath a starry sky" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="nightSky" x2="0" y2="1"><stop stop-color="#172638"/><stop offset="1" stop-color="#536b75"/></linearGradient></defs>
+              <rect width="600" height="440" fill="url(#nightSky)"/>
+              <g fill="#e1dfc1"><circle cx="60" cy="51" r="2"/><circle cx="163" cy="91" r="2"/><circle cx="304" cy="48" r="2"/><circle cx="478" cy="89" r="2"/><circle cx="540" cy="35" r="2"/><circle cx="390" cy="116" r="2"/><circle cx="94" cy="144" r="2"/></g>
+              <circle cx="463" cy="111" r="32" fill="#d8d0a6"/>
+              <path d="M0 323 123 172l75 94 100-160 127 182 74-102 101 129v125H0z" fill="#4a5b58"/>
+              <path d="m233 239 65-133 51 115-37-22-20 27-22-16z" fill="#d0d0bb"/>
+              <path d="m0 357 125-108 87 81 91-107 100 110 86-73 111 80v100H0z" fill="#304941"/>
+              <path d="M0 385h146v55H0zm190-35h158v90H190zm266 12h144v78H456z" fill="#244138"/>
+              <path d="M0 385h146v14H0zm190-35h158v14H190zm266 12h144v14H456z" fill="#527a55"/>
+              <rect x="310" y="286" width="12" height="68" fill="#7c583c"/><rect x="295" y="270" width="43" height="41" fill="#496d4c"/>
+            </svg>
+            <div class="world-overlay"></div>
+            <div class="world-caption"><div><h3>Out past the peaks</h3><p>Pack light. The best stories are off the path.</p></div><span class="square-arrow">↗</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="creators" id="creators">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><div class="eyebrow">02 / The people who play</div><h2>Big worlds.<br>Bigger personalities.</h2></div>
+          <p>Creators turned a game about blocks into shared stories, wild challenges, and a place to belong.</p>
+        </div>
+        <div class="creator-grid">
+          <article class="creator-feature">
+            <svg class="pixel-crown" viewBox="0 0 150 140" aria-hidden="true">
+              <rect x="20" y="47" width="110" height="68" fill="#c85a7b"/>
+              <rect x="30" y="58" width="90" height="65" fill="#e8bd91"/>
+              <rect x="42" y="83" width="12" height="12" fill="#262b31"/><rect x="96" y="83" width="12" height="12" fill="#262b31"/>
+              <rect x="53" y="25" width="44" height="26" fill="#dfcf91"/><rect x="31" y="38" width="30" height="13" fill="#dfcf91"/><rect x="90" y="38" width="30" height="13" fill="#dfcf91"/>
+              <rect x="40" y="30" width="13" height="9" fill="#f3e7ae"/><rect x="99" y="30" width="13" height="9" fill="#f3e7ae"/>
+              <rect x="55" y="104" width="40" height="9" fill="#664c47"/>
+            </svg>
+            <div class="eyebrow">A legacy built block by block</div>
+            <h3>Technoblade</h3>
+            <p>Known for sharp wit, fearless skill, and a community that still carries his spirit forward. “Technoblade never dies” became more than a motto—it became a way fans remember him.</p>
+            <a class="tribute" href="https://www.youtube.com/@Technoblade" target="_blank" rel="noopener noreferrer">Remembering Technoblade ↗</a>
+          </article>
+          <div class="creator-list">
+            <div class="eyebrow">The server is always open</div>
+            <h3>Creators who made it a gathering place</h3>
+            <div class="creator-row"><span class="avatar aqua">D</span><div><strong>Dream</strong><span>Chases, challenges &amp; speedruns</span></div><span class="row-arrow">↗</span></div>
+            <div class="creator-row"><span class="avatar gold">S</span><div><strong>Stampy</strong><span>Friendly adventures for everyone</span></div><span class="row-arrow">↗</span></div>
+            <div class="creator-row"><span class="avatar purple">M</span><div><strong>Mumbo Jumbo</strong><span>Redstone builds that make you think</span></div><span class="row-arrow">↗</span></div>
+            <div class="creator-row"><span class="avatar">G</span><div><strong>And so many more</strong><span>Every creator brings a different world</span></div><span class="row-arrow">✦</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><div class="eyebrow">03 / A game with room to grow</div><h2>Why do we keep<br>coming back?</h2></div>
+          <p>There’s no single right way to play. That’s the whole point.</p>
+        </div>
+        <div class="reasons-grid">
+          <button class="reason" type="button" aria-expanded="false">
+            <span class="reason-icon">▦</span><h3>Your imagination sets the map</h3>
+            <p>Build a cottage, a city, or something nobody has seen before.</p>
+            <span class="more">Creative mode gives you every block; survival mode makes each new material feel earned.</span>
+          </button>
+          <button class="reason" type="button" aria-expanded="false">
+            <span class="reason-icon">⌘</span><h3>Better when you play together</h3>
+            <p>Team up, trade, build, and make stories you’ll retell later.</p>
+            <span class="more">Friends can bring different skills and ideas to one shared world, whether they’re beside you or online.</span>
+          </button>
+          <button class="reason" type="button" aria-expanded="false">
+            <span class="reason-icon">↻</span><h3>There’s always a next thing</h3>
+            <p>New biomes, new projects, new ways to play—it never stands still.</p>
+            <span class="more">Try redstone, explore caves, take on a challenge, or start over with a completely different seed.</span>
+          </button>
+        </div>
+        <p class="hint">TAP A CARD TO DIG A LITTLE DEEPER ↗</p>
+      </div>
+    </section>
+
+    <section class="play-section">
+      <div class="wrap">
+        <div class="play-panel">
+          <div><div class="eyebrow">Your turn</div><h2>Go on. Break the first block.</h2><p>Every great build starts with a little bit of digging.</p></div>
+          <div class="mine-box">
+            <button class="ore" id="ore" type="button" aria-label="Mine a block">✦</button>
+            <div class="counter"><strong id="block-count">000</strong><span>blocks mined</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="music" aria-label="Minecraft soundtrack">
+      <div class="wrap music-inner">
+        <div class="music-copy">
+          <div class="album-art" aria-hidden="true"></div>
+          <div><div class="eyebrow">A soundtrack for the long way home</div><h2>C418 — “Aria Math”</h2><p>A fan-favorite track from Minecraft Volume Beta. Listen through an official music platform.</p></div>
+        </div>
+        <a class="button" href="https://www.youtube.com/results?search_query=C418+Aria+Math+official" target="_blank" rel="noopener noreferrer">Find the track ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>BLOCKBOUND — MADE FOR THE LOVE OF THE GAME</span>
+      <span>Minecraft is a trademark of Mojang Studios. This fan-made page is not affiliated with Mojang.</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const countEl = document.querySelector("#block-count");
+    const toast = document.querySelector("#toast");
+    let blocks = 0;
+    let toastTimer;
+
+    function mine() {
+      blocks += 1;
+      countEl.textContent = String(blocks).padStart(3, "0");
+      if (blocks === 1 || blocks % 10 === 0) {
+        toast.textContent = blocks === 1 ? "First block down. The world is yours." : `${blocks} blocks mined. Keep going!`;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+    }
+
+    document.querySelector("#ore").addEventListener("click", mine);
+    document.querySelector("#start-mining").addEventListener("click", () => {
+      document.querySelector("#ore").scrollIntoView({ behavior: "smooth", block: "center" });
+      mine();
+    });
+
+    document.querySelectorAll(".reason").forEach((card) => {
+      card.addEventListener("click", () => {
+        card.setAttribute("aria-expanded", card.getAttribute("aria-expanded") !== "true");
+      });
+    });
+  </script>
+</body>
+</html>
